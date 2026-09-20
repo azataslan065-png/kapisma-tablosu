@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="futbol-kapisma-tablosu.html">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Kapışma Tablosu</title>
+<style>
+  html,body{height:100%;margin:0;}
+  body{
+    background:linear-gradient(160deg,#6fae2e,#3f7a1f 55%,#2c5c14);
+    color:#f2f5ec;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;
+  }
+  .box{max-width:320px;}
+  .art{
+    width:88px;height:88px;margin:0 auto;border-radius:22px;
+    background:#3f7a1f;border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 10px 28px rgba(0,0,0,.4);
+    display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+  }
+  h1{font-size:1.1rem;margin:16px 0 6px;}
+  p{font-size:.84rem;color:rgba(242,245,236,.72);margin:0 0 18px;line-height:1.5;}
+  a{display:block;background:#c8e35a;color:#132000;text-decoration:none;font-weight:800;padding:13px;border-radius:12px;font-size:.92rem;}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="art">⚽</div>
+    <h1>Kapışma Tablosu</h1>
+    <p id="msg">Yönlendiriliyor…</p>
+    <a href="futbol-kapisma-tablosu.html">Kapışma Tablosunu Aç</a>
+  </div>
+<script>
+/* Otomatik yönlendirme yalnızca gerçek sitede çalışır.
+   Dosya önizlemesinde veya yerel açılışta sayfa olduğu gibi kalır,
+   böylece kırık yönlendirme yüzünden 404 görünmez. */
+(function(){
+  var live = /github\.io$/i.test(location.hostname);
+  if(live){
+    location.replace('futbol-kapisma-tablosu.html');
+  }else{
+    document.getElementById('msg').textContent = 'Devam etmek için aşağıdaki düğmeye dokun.';
+  }
+})();
+</script>
+</body>
+</html>
