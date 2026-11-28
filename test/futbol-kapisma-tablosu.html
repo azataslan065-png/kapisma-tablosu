@@ -682,7 +682,7 @@ async function hydrateImages(){
     let data = imgCache.get(id);
     if(!data){
       try{
-        const snap = await db.collection('kapisma_images').doc(id).get();
+        const snap = await db.collection(KP + 'kapisma_images').doc(id).get();
         data = snap.exists ? (snap.data().data || '') : '';
         if(data) imgCache.set(id, data);
       }catch(err){ data = ''; }
@@ -775,13 +775,13 @@ async function deletePhoto(c){
   }
   if(editTarget && editTarget.id === c.id) cancelCompose();
   try{
-    await db.collection('kapisma_comments').doc(c.id).update({
+    await db.collection(KP + 'kapisma_comments').doc(c.id).update({
       imageId: firebase.firestore.FieldValue.delete(),
       edited: true,
       editedAt: new Date().toISOString()
     });
     imgCache.delete(c.imageId);
-    try{ await db.collection('kapisma_images').doc(c.imageId).delete(); }catch(e){}
+    try{ await db.collection(KP + 'kapisma_images').doc(c.imageId).delete(); }catch(e){}
     UI.toast('Fotoğraf silindi');
   }catch(err){
     UI.toast('Silinemedi: ' + err.message, true);
@@ -902,10 +902,10 @@ async function deleteMsg(c){
   if(c.uid !== MY_UID){ UI.toast('Sadece kendi mesajını silebilirsin', true); return; }
   if(editTarget && editTarget.id === c.id) cancelCompose();
   try{
-    await db.collection('kapisma_comments').doc(c.id).delete();
+    await db.collection(KP + 'kapisma_comments').doc(c.id).delete();
     if(c.imageId){
       imgCache.delete(c.imageId);
-      try{ await db.collection('kapisma_images').doc(c.imageId).delete(); }catch(e){}
+      try{ await db.collection(KP + 'kapisma_images').doc(c.imageId).delete(); }catch(e){}
     }
     UI.toast('Mesaj silindi');
   }catch(err){
@@ -942,7 +942,7 @@ async function sendMessage(){
         const oldImageId = c.imageId || '';
 
         if(editTarget.newImage){
-          const ref = await db.collection('kapisma_images').add({
+          const ref = await db.collection(KP + 'kapisma_images').add({
             data: editTarget.newImage, uid: MY_UID, time: new Date().toISOString()
           });
           upd.imageId = ref.id;
@@ -951,12 +951,12 @@ async function sendMessage(){
           upd.imageId = firebase.firestore.FieldValue.delete();
         }
 
-        await db.collection('kapisma_comments').doc(editTarget.id).update(upd);
+        await db.collection(KP + 'kapisma_comments').doc(editTarget.id).update(upd);
 
         /* Eski görsel dokümanı artık kimseye bağlı değil — temizle */
         if(oldImageId && (editTarget.newImage || editTarget.removeImage)){
           imgCache.delete(oldImageId);
-          try{ await db.collection('kapisma_images').doc(oldImageId).delete(); }catch(e){}
+          try{ await db.collection(KP + 'kapisma_images').doc(oldImageId).delete(); }catch(e){}
         }
         UI.toast(editTarget.newImage ? 'Fotoğraf değiştirildi'
                : (editTarget.removeImage ? 'Fotoğraf kaldırıldı' : 'Mesaj güncellendi'));
@@ -964,7 +964,7 @@ async function sendMessage(){
     }else{
       let imageId = '';
       if(pendingImage){
-        const ref = await db.collection('kapisma_images').add({
+        const ref = await db.collection(KP + 'kapisma_images').add({
           data: pendingImage, uid: MY_UID, time: new Date().toISOString()
         });
         imageId = ref.id;
@@ -985,7 +985,7 @@ async function sendMessage(){
           message: String(replyTarget.message || '').slice(0, 120)
         };
       }
-      await db.collection('kapisma_comments').add(doc);
+      await db.collection(KP + 'kapisma_comments').add(doc);
     }
     input.value = '';
     cancelCompose();
@@ -1231,10 +1231,12 @@ document.getElementById('content').addEventListener('click', e => {
 
 /* ============ BAŞLAT ============ */
 if(configOk){
+  /* (2026-11-28) Test sürümünün veritabanı ayrı: test klasöründen açılınca bütün koleksiyonlar "test_" önekiyle kullanılır (test_kapisma, test_kapisma_comments…); gerçek veriye dokunulmaz. */
+  var KP = /\/test\//.test(location.pathname) ? 'test_' : '';
   firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
 
-  db.collection('kapisma').doc('mac').onSnapshot(
+  db.collection(KP + 'kapisma').doc('mac').onSnapshot(
     snap => { render(snap.exists ? snap.data() : null); },
     err => {
       document.getElementById('content').innerHTML =
@@ -1242,7 +1244,7 @@ if(configOk){
     }
   );
 
-  db.collection('kapisma_matches').orderBy('date', 'asc').onSnapshot(
+  db.collection(KP + 'kapisma_matches').orderBy('date', 'asc').onSnapshot(
     snap => {
       latestMatches = snap.docs.map(d => Object.assign({id:d.id}, d.data()));
       if(latestData) render(latestData);
@@ -1250,7 +1252,7 @@ if(configOk){
     err => console.error('Maçlar yüklenemedi:', err.message)
   );
 
-  db.collection('kapisma_comments').orderBy('time', 'desc').limit(100).onSnapshot(
+  db.collection(KP + 'kapisma_comments').orderBy('time', 'desc').limit(100).onSnapshot(
     snap => {
       latestComments = snap.docs.map(d => Object.assign({id:d.id}, d.data())).reverse();
       renderMessages();

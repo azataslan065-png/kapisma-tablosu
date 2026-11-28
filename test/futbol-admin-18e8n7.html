@@ -543,6 +543,8 @@ function setStatus(msg, isError){
 }
 
 if(configOk){
+  /* (2026-11-28) Test sürümünün veritabanı ayrı: test klasöründen açılınca bütün koleksiyonlar "test_" önekiyle kullanılır (test_kapisma, test_kapisma_comments…); gerçek veriye dokunulmaz. */
+  var KP = /\/test\//.test(location.pathname) ? 'test_' : '';
   firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
 }else{
@@ -550,9 +552,9 @@ if(configOk){
   setStatus('Firebase config bekleniyor', true);
 }
 
-const DOC_REF = () => db.collection('kapisma').doc('mac');
-const CMT_REF = () => db.collection('kapisma_comments');
-const MATCH_REF = () => db.collection('kapisma_matches');
+const DOC_REF = () => db.collection(KP + 'kapisma').doc('mac');
+const CMT_REF = () => db.collection(KP + 'kapisma_comments');
+const MATCH_REF = () => db.collection(KP + 'kapisma_matches');
 
 /* ============ İSİM GATE (zorunlu) ============ */
 const NAME_KEY = 'kapisma_admin_name';
@@ -922,7 +924,7 @@ async function hydrateCommentImages(){
     let data = imgCache.get(id);
     if(!data){
       try{
-        const snap = await db.collection('kapisma_images').doc(id).get();
+        const snap = await db.collection(KP + 'kapisma_images').doc(id).get();
         data = snap.exists ? (snap.data().data || '') : '';
         if(data) imgCache.set(id, data);
       }catch(err){ data = ''; }
@@ -945,7 +947,7 @@ document.getElementById('cmtList').addEventListener('click', async e => {
     await CMT_REF().doc(t.dataset.id).delete();
     if(c && c.imageId){
       imgCache.delete(c.imageId);
-      try{ await db.collection('kapisma_images').doc(c.imageId).delete(); }catch(e2){}
+      try{ await db.collection(KP + 'kapisma_images').doc(c.imageId).delete(); }catch(e2){}
     }
     UI.toast('Yorum silindi');
   }catch(err){
@@ -1273,7 +1275,7 @@ async function clearAll(){
     };
     await wipe(MATCH_REF());
     await wipe(CMT_REF());
-    await wipe(db.collection('kapisma_images'));
+    await wipe(db.collection(KP + 'kapisma_images'));
     imgCache.clear();
     setStatus('✓ Temizlendi');
     UI.toast('Her şey silindi');
